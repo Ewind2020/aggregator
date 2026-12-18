@@ -33,6 +33,8 @@ env:
 jobs:
   process:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout
@@ -52,6 +54,27 @@ jobs:
 
       - name: Process
         run: python -u subscribe/process.py --overwrite
+
+      - name: Publish subscriptions
+        env:
+          GIST_RAW: https://gist.githubusercontent.com/Ewind2020/6a2b74f722b296126dd14f0db17a0b88/raw
+        run: |
+          set -e
+          TS=$(date +%s)
+          mkdir -p subscriptions
+          curl -fsSL "$GIST_RAW/free-clash.yaml?t=$TS" -o subscriptions/clash.yaml
+          curl -fsSL "$GIST_RAW/free-v2ray.txt?t=$TS" -o subscriptions/v2ray.txt
+          curl -fsSL "$GIST_RAW/free-singbox.json?t=$TS" -o subscriptions/singbox.json
+          curl -fsSL "$GIST_RAW/free-mixed.txt?t=$TS" -o subscriptions/shadowrocket.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add subscriptions
+          if git diff --cached --quiet; then
+            echo "no changes to publish"
+          else
+            git commit -m "chore: update subscriptions $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            git push origin HEAD:main
+          fi
 
       - name: Timestamp
         run: date
