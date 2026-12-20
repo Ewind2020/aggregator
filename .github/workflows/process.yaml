@@ -1,8 +1,8 @@
 name: Process
 on:
   schedule:
-    - cron: "07 03 * * *"
-    - cron: "07 11 * * *"
+    # every 3 hours at :07 UTC (08:07 / 11:07 / 14:07 / 17:07 / 20:07 / 23:07 / 02:07 / 05:07 Beijing)
+    - cron: "7 */3 * * *"
   workflow_dispatch:
 
 env:
